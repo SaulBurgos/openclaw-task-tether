@@ -1,0 +1,25 @@
+{
+  "name": "openclaw-task-tether",
+  "version": "0.1.0",
+  "description": "OpenClaw plugin: link chats and their spawned sessions to a task folder and point every turn to it.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "files": ["dist", "openclaw.plugin.json", "README.md"],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "vitest run --config ./vitest.config.ts",
+    "check": "npm run build && npm test"
+  },
+  "peerDependencies": { "openclaw": ">=2026.11.5" },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "openclaw": "2026.11.5",
+    "typescript": "7.0.2",
+    "vitest": "^3.2.0"
+  },
+  "openclaw": {
+    "extensions": ["./dist/index.js"],
+    "compat": { "pluginApi": ">=2026.11.5" },
+    "build": { "openclawVersion": "2026.11.5" }
+  }
+}
