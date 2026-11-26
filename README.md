@@ -7,8 +7,9 @@ forgotten earlier reads.
 
 ## Requirements
 
-- Built for OpenClaw 2026.11.5. The package allows installing on later
-  versions; rerun the checks under "Testing" after an upgrade.
+- Qualified on OpenClaw 2026.11.5 (see qualification/protiv-2026.11.5.md).
+  The package allows installing on later versions; rerun the checks under
+  "Testing" after an upgrade.
 - Node as required by OpenClaw.
 
 ## Install
@@ -81,8 +82,8 @@ access with OpenClaw's own settings.
 - Links stay in the store after sessions are deleted.
 - What uninstall does to stored tasks is unknown; a reinstall may still know
   old task IDs.
-- Hidden (`runtime: "subagent"`) spawns are not yet qualified on a live
-  Gateway.
+- Only sessions started with `sessions_spawn` (visible or hidden) join a task.
+  A session started with `sessions_create` has no parent, so it doesn't join.
 
 ## Testing
 
