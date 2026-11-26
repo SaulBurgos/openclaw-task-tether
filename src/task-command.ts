@@ -35,6 +35,7 @@ export function createTaskCommand(deps: TaskCommandDeps): CommandDefinition {
       if (!sessionKey) return { text: "This chat has no session key, so /tasktether can't link it." };
       try {
         if (args === "") return await show(deps.store(), sessionKey);
+        if (args.toLowerCase() === "close") return await close(deps, sessionKey);
         return await start(deps, ctx, sessionKey, args);
       } catch (error) {
         return { text: `/tasktether failed (${errorCode(error)}). Run the same command again; it resumes where it stopped.` };
@@ -130,4 +131,17 @@ async function start(deps: TaskCommandDeps, ctx: PluginCommandContext, sessionKe
     return { text: `Task ${id} was closed while it was starting. Use a new ID.` };
   }
   return { text: `Task ${id} changed while starting. Run /tasktether ${id} again.` };
+}
+
+async function close(deps: TaskCommandDeps, sessionKey: string) {
+  const store = deps.store();
+  const task = await taskForSession(store, sessionKey);
+  if (!task) return { text: `No task in this chat. ${USAGE}` };
+  const closedAt = deps.now().toISOString();
+  const result = await updateIf(store.tasks, taskKey(task.taskId), (current) =>
+    current && current.reservationId === task.reservationId && current.status !== "closed"
+      ? { operation: "update", action: "set", value: { ...current, status: "closed" as const, closedAt } }
+      : undefined);
+  if (!result.applied) return { text: `Task ${task.taskId} is already closed.` };
+  return { text: `Task ${task.taskId} closed. Its sessions no longer get the task pointer. Folder kept: ${task.folder}` };
 }

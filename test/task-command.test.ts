@@ -189,3 +189,68 @@ describe("/tasktether when the folder step fails", () => {
     expect((await h.run(LEAD, "PROT-14")).text).toContain("Task PROT-14 started");
   });
 });
+
+describe("/tasktether close", () => {
+  const CHILD = "agent:planner:dashboard:ccc";
+  let t: ReturnType<typeof setup>;
+  beforeEach(() => { t = setup(); });
+
+  it("closes a task for every linked session and keeps the folder", async () => {
+    await t.run(LEAD, "PROT-123");
+    t.fake.sessions.set(CHILD, { spawnedBy: LEAD, createdAt: Date.now() + 1000 });
+    expect((await t.prompt(CHILD)).appendSystemContext).toContain("Task: PROT-123.");
+    expect((await t.run(LEAD, "close")).text).toContain("Task PROT-123 closed");
+    expect(await t.prompt(LEAD)).toBeUndefined();
+    expect(await t.prompt(CHILD)).toBeUndefined();
+    expect((await t.run(LEAD, "")).text).toContain("is closed");
+    expect((await t.run(LEAD, "CLOSE")).text).toContain("already closed");
+    expect((await t.run(OTHER, "PROT-123")).text).toContain("Reopening isn't supported");
+    expect(existsSync(t.folder("PROT-123"))).toBe(true);
+  });
+
+  it("does not link a session spawned after the close", async () => {
+    await t.run(LEAD, "PROT-123");
+    await t.run(LEAD, "close");
+    t.fake.sessions.set(CHILD, { spawnedBy: LEAD, createdAt: Date.now() + 1000 });
+    expect(await t.prompt(CHILD)).toBeUndefined();
+    expect(t.fake.stores.get("session-links")!.data.has(sessionKeyFor(CHILD))).toBe(false);
+  });
+
+  it("answers /tasktether close in a chat without a task", async () => {
+    expect((await t.run(LEAD, "close")).text).toContain("No task in this chat");
+  });
+
+  it("keeps a task closed when a start that was paused in the folder step finishes later", async () => {
+    const tasksDir = mkdtempSync(path.join(tmpdir(), "task-tether-race-"));
+    let resume!: () => void;
+    const paused = new Promise<void>((r) => { resume = r; });
+    let entered!: () => void;
+    const inFolderStep = new Promise<void>((r) => { entered = r; });
+    const h = await commandHarness(async (task) => { entered(); await paused; return ensureTaskFolder(task); }, tasksDir);
+
+    const startReply = h.run(LEAD, "PROT-15");
+    await inFolderStep;                                         // the start has reserved and linked, and is now paused
+    expect((await h.run(LEAD, "close")).text).toContain("Task PROT-15 closed");
+    resume();
+    expect((await startReply).text).toContain("was closed while it was starting");
+    expect(await h.prompt(LEAD)).toBeUndefined();
+    expect((await h.run(LEAD, "")).text).toContain("is closed");
+  });
+
+  it("keeps a closed task and its link when a paused start then meets a foreign folder", async () => {
+    const tasksDir = mkdtempSync(path.join(tmpdir(), "task-tether-race2-"));
+    let resume!: () => void;
+    const paused = new Promise<void>((r) => { resume = r; });
+    let entered!: () => void;
+    const inFolderStep = new Promise<void>((r) => { entered = r; });
+    const h = await commandHarness(async () => { entered(); await paused; return "Folder X already exists and wasn't created by /tasktether for this task."; }, tasksDir);
+
+    const startReply = h.run(LEAD, "PROT-20");
+    await inFolderStep;
+    expect((await h.run(LEAD, "close")).text).toContain("Task PROT-20 closed");
+    resume();
+    expect((await startReply).text).toContain("was also closed meanwhile");
+    expect((await h.run(LEAD, "")).text).toContain("is closed");      // the link survived
+    expect((await h.run(LEAD, "PROT-21")).text).toContain("which is closed");
+  });
+});
