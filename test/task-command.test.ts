@@ -22,6 +22,17 @@ describe("/tasktether", () => {
     expect(reply.text).toContain(t.folder("PROT-123"));
     expect(readMarker(t.folder("PROT-123"))).toMatchObject({ taskId: "PROT-123", homeSessionKey: LEAD });
     expect((await t.run(LEAD, "")).text).toContain("This chat is on task PROT-123");
+    expect(t.fake.stores.get("session-links")!.data.get(sessionKeyFor(LEAD))).toMatchObject({ sessionKey: LEAD, via: "command" });
+  });
+
+  it("keeps working with a 0.1.0 link row that has no sessionKey", async () => {
+    await t.run(LEAD, "PROT-24");
+    const links = t.fake.stores.get("session-links")!.data;
+    const { sessionKey: _dropped, ...oldRow } = links.get(sessionKeyFor(LEAD)) as Record<string, unknown>;
+    links.set(sessionKeyFor(LEAD), oldRow);
+    expect((await t.run(LEAD, "")).text).toContain("This chat is on task PROT-24");
+    expect((await t.prompt(LEAD)).appendSystemContext).toContain("Task: PROT-24.");
+    expect((await t.run(LEAD, "close")).text).toContain("Task PROT-24 closed");
   });
 
   it("refuses a second task in the same chat", async () => {

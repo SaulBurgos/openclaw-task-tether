@@ -59,7 +59,7 @@ async function linkFromParent(
   const task = await openTaskForSession(store, parent);
   if (!task || createdAt < Date.parse(task.createdAt)) return undefined;
   const linked = await store.links.registerIfAbsent(sessionKeyFor(child), {
-    taskId: task.taskId, reservationId: task.reservationId, linkedAt: deps.now().toISOString(), via: "spawnedBy", parentSessionKey: parent,
+    taskId: task.taskId, reservationId: task.reservationId, sessionKey: child, linkedAt: deps.now().toISOString(), via: "spawnedBy", parentSessionKey: parent,
   });
   if (linked) deps.log.info(`task-tether: linked session=${child} task=${task.taskId} parent=${parent} run=${runId ?? "-"} age=createdAt`);
   return taskForSession(store, child);

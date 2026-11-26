@@ -96,7 +96,7 @@ async function start(deps: TaskCommandDeps, ctx: PluginCommandContext, sessionKe
     if (task.homeSessionKey !== sessionKey) return { text: `Task ${task.taskId} already belongs to another chat.` };
 
     // 2. Claim the chat for this reservation. If another start won, release this chat's own reservation.
-    const link = { taskId: task.taskId, reservationId: task.reservationId, linkedAt: deps.now().toISOString(), via: "command" as const };
+    const link = { taskId: task.taskId, reservationId: task.reservationId, sessionKey, linkedAt: deps.now().toISOString(), via: "command" as const };
     if (!(await store.links.registerIfAbsent(lKey, link))) {
       const winner = await taskForSession(store, sessionKey);
       if (!winner || winner.reservationId !== task.reservationId) {

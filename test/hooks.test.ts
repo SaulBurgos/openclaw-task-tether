@@ -1,5 +1,6 @@
 import path from "node:path";
 import { describe, expect, it } from "vitest";
+import { sessionKeyFor } from "../src/store.js";
 import { setup } from "./fake-api.js";
 
 const LEAD = "agent:lead:dashboard:aaa";
@@ -39,6 +40,7 @@ describe("first-prompt linking from spawnedBy", () => {
       `task-tether: linked session=${CHILD} task=PROT-123 parent=${LEAD} run=child-run-1 age=createdAt`,
       `task-tether: pointer task=PROT-123 session=${CHILD} run=child-run-1 origin=-/-`,
     ]);
+    expect(t.fake.stores.get("session-links")!.data.get(sessionKeyFor(CHILD))).toMatchObject({ sessionKey: CHILD, via: "spawnedBy", parentSessionKey: LEAD });
   });
 
   it("links a grandchild through its linked parent", async () => {

@@ -18,6 +18,8 @@ export interface TaskRecord {
 export interface SessionLink {
   taskId: string;
   reservationId: string;
+  /** The chat's session key in plain text, for reading the storage; nothing depends on it, and 0.1.0 rows lack it. */
+  sessionKey: string;
   linkedAt: string;
   via: "command" | "spawnedBy";
   parentSessionKey?: string;
