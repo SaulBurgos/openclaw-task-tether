@@ -15,7 +15,7 @@ forgotten earlier reads.
 ## Install
 
 ```bash
-openclaw plugins install npm-pack:<path-to>/openclaw-task-tether-0.1.0.tgz --force --accept-capabilities
+openclaw plugins install npm-pack:<path-to>/openclaw-task-tether-0.1.1.tgz --force --accept-capabilities
 openclaw config set plugins.entries.task-tether.hooks.allowConversationAccess true
 ```
 
@@ -65,7 +65,10 @@ access with OpenClaw's own settings.
   or after the task's. It logs one `linked` line.
 - Tasks and links live in the plugin's retained keyed stores `tasks` and
   `session-links`, with hashed keys and conditional updates. Each start gets a
-  random reservation ID that its links and folder marker carry.
+  random reservation ID that its links and folder marker carry. From 0.1.1,
+  each link row also records the chat's session key in plain text, so the
+  storage can be read without hashing; links written by 0.1.0 lack it and
+  keep working.
 - The folder holds a `.task-tether.json` marker. An existing empty folder is
   adopted; any other existing folder, a symlink, a file, or a folder whose
   marker doesn't match is refused.
@@ -88,7 +91,7 @@ access with OpenClaw's own settings.
 ## Testing
 
 ```bash
-npm run check                                            # build and 34 Vitest tests
+npm run check                                            # build and 35 Vitest tests
 openclaw plugins inspect task-tether --runtime --json | node scripts/check-inspect.mjs
 openclaw plugins lint --root . --json
 ```

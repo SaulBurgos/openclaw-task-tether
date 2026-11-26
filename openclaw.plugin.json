@@ -2,9 +2,13 @@
   "id": "task-tether",
   "name": "Task Tether",
   "description": "Links a chat and the sessions it spawns to a task folder, and tells every turn of those sessions which task and folder they belong to.",
-  "version": "0.1.0",
-  "categories": ["other"],
-  "activation": { "onStartup": true },
+  "version": "0.1.1",
+  "categories": [
+    "other"
+  ],
+  "activation": {
+    "onStartup": true
+  },
   "configSchema": {
     "type": "object",
     "additionalProperties": false,
