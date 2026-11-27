@@ -37,6 +37,7 @@ export interface KeyedStore<T> {
   lookup(key: string): Promise<T | undefined>;
   observe(key: string): Promise<Observation<T>>;
   compareAndApply(key: string, comparison: string, intent: CompareIntent<T>): Promise<CompareResult<T>>;
+  entries(): Promise<{ key: string; value: T }[]>;
 }
 
 export interface TaskStore {

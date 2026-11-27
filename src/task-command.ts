@@ -36,6 +36,8 @@ export function createTaskCommand(deps: TaskCommandDeps): CommandDefinition {
       try {
         if (args === "") return await show(deps.store(), sessionKey);
         if (args.toLowerCase() === "close") return await close(deps, sessionKey);
+        const [sub, purgeId] = args.split(/\s+/, 2);
+        if (sub.toLowerCase() === "purge" && purgeId) return await purge(deps, purgeId);
         return await start(deps, ctx, sessionKey, args);
       } catch (error) {
         return { text: `/tasktether failed (${errorCode(error)}). Run the same command again; it resumes where it stopped.` };
@@ -144,4 +146,28 @@ async function close(deps: TaskCommandDeps, sessionKey: string) {
       : undefined);
   if (!result.applied) return { text: `Task ${task.taskId} is already closed.` };
   return { text: `Task ${task.taskId} closed. Its sessions no longer get the task pointer. Folder kept: ${task.folder}` };
+}
+
+/** Removes a closed task's link rows, then its record. The folder is never touched. Safe to rerun. */
+async function purge(deps: TaskCommandDeps, id: string) {
+  const store = deps.store();
+  const tKey = taskKey(id);
+  const task = await store.tasks.lookup(tKey);
+  if (!task) return { text: `No task ${id} in storage.` };
+  if (task.status !== "closed") return { text: `Task ${task.taskId} is ${task.status}. Close it first with /tasktether close.` };
+
+  // 1. Remove every link row of this reservation (conditionally, one by one).
+  let removed = 0;
+  for (const entry of await store.links.entries()) {
+    if (entry.value?.reservationId !== task.reservationId) continue;
+    const result = await updateIf(store.links, entry.key, (link) =>
+      link?.reservationId === task.reservationId ? { operation: "delete", action: "delete" } : undefined);
+    if (result.applied) removed += 1;
+  }
+  // 2. Remove the task record last, only if it is still this closed reservation.
+  await updateIf(store.tasks, tKey, (current) =>
+    current?.reservationId === task.reservationId && current.status === "closed"
+      ? { operation: "delete", action: "delete" }
+      : undefined);
+  return { text: `Task ${task.taskId} purged: removed its record and ${removed} link${removed === 1 ? "" : "s"}. Folder kept: ${task.folder}. Delete it by hand if you no longer need it.` };
 }

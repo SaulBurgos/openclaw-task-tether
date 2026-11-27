@@ -265,3 +265,55 @@ describe("/tasktether close", () => {
     expect((await h.run(LEAD, "PROT-21")).text).toContain("which is closed");
   });
 });
+
+describe("/tasktether purge", () => {
+  const CHILD = "agent:planner:dashboard:ccc";
+  let t: ReturnType<typeof setup>;
+  beforeEach(() => { t = setup(); });
+  const links = () => t.fake.stores.get("session-links")!.data;
+  const tasks = () => t.fake.stores.get("tasks")!.data;
+
+  it("removes a closed task's record and all its links, keeping the folder", async () => {
+    await t.run(LEAD, "PROT-30");
+    t.fake.sessions.set(CHILD, { spawnedBy: LEAD, createdAt: Date.now() + 1000 });
+    await t.prompt(CHILD);
+    await t.run(OTHER, "PROT-31");                                   // another task stays
+    await t.run(LEAD, "close");
+    expect((await t.run(OTHER, "purge PROT-30")).text).toContain("Task PROT-30 purged: removed its record and 2 links");
+    expect(tasks().has(taskKey("PROT-30"))).toBe(false);
+    expect(links().has(sessionKeyFor(LEAD))).toBe(false);
+    expect(links().has(sessionKeyFor(CHILD))).toBe(false);
+    expect(links().has(sessionKeyFor(OTHER))).toBe(true);
+    expect(existsSync(t.folder("PROT-30"))).toBe(true);
+    expect((await t.run(LEAD, "")).text).toContain("No task in this chat");
+    expect(await t.prompt(CHILD)).toBeUndefined();
+  });
+
+  it("refuses open, starting and unknown tasks", async () => {
+    await t.run(LEAD, "PROT-32");
+    expect((await t.run(LEAD, "purge PROT-32")).text).toContain("is open. Close it first");
+    expect((await t.run(LEAD, "purge PROT-99")).text).toContain("No task PROT-99");
+    expect(tasks().has(taskKey("PROT-32"))).toBe(true);
+  });
+
+  it("finishes a purge that stopped after removing the links", async () => {
+    await t.run(LEAD, "PROT-33");
+    await t.run(LEAD, "close");
+    links().delete(sessionKeyFor(LEAD));                              // as if purge stopped halfway
+    expect((await t.run(OTHER, "purge PROT-33")).text).toContain("removed its record and 0 links");
+    expect(tasks().has(taskKey("PROT-33"))).toBe(false);
+  });
+
+  it("frees the ID once the old folder is removed (D5)", async () => {
+    await t.run(LEAD, "PROT-34");
+    await t.run(LEAD, "close");
+    await t.run(LEAD, "purge PROT-34");
+    expect((await t.run(OTHER, "PROT-34")).text).toContain("wasn't created by /tasktether"); // old folder blocks
+    rmSync(t.folder("PROT-34"), { recursive: true });
+    expect((await t.run(OTHER, "PROT-34")).text).toContain("Task PROT-34 started");
+  });
+
+  it("treats purge as a reserved word, not an ID", async () => {
+    expect((await t.run(LEAD, "purge")).text).toContain("isn't a valid task ID");
+  });
+});

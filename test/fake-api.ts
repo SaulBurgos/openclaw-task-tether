@@ -28,6 +28,7 @@ export function memoryStore<T>() {
       return true;
     },
     async lookup(key: string) { await tick(); return data.get(key); },
+    async entries() { await tick(); return [...data].map(([key, value]) => ({ key, value, createdAt: 0 })); },
     async observe(key: string) { await tick(); return { value: data.get(key), comparison: token(key) }; },
     async compareAndApply(
       key: string,
