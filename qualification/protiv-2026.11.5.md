@@ -35,3 +35,10 @@
   11. Install of a local or packed plugin needs `--accept-capabilities` (found in Phase 1).
 - **Learning 12:** a turn that only says "hello" proves a turn ran but not what the agent knows; checks should ask a question whose answer needs the pointer (Saul).
 - **Result:** all checklist rows passed. Task Tether 0.1.0 is qualified on OpenClaw 2026.11.5 on Protiv, including hidden spawns.
+
+## Upgrade to 0.1.1 (2026-11-27)
+
+- **Build:** openclaw-task-tether-0.1.1.tgz, SHA-256 f4791284e33cecd219323b9ea76a610c9098826f6581ef03b8d71790d3580cf9.
+- **Install:** no session active in the last 30 minutes; private backup taken; config unchanged since backup; installed and reloaded; INSPECT OK; registry PRESENT; Gateway ACTIVE at version 0.1.1; entry READY; config file identical to the backup (the upgrade changed no config).
+- **New row:** `/tasktether` with a new QA ID in a new Lead chat; Lead named the task and listed the folder; its link row stores `sessionKey`.
+- **Old rows:** the four 0.1.0 link rows have no `sessionKey`; the probe chat, linked under 0.1.0, still gets the pointer and Lead names its task.
