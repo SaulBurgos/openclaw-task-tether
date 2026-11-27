@@ -42,3 +42,10 @@
 - **Install:** no session active in the last 30 minutes; private backup taken; config unchanged since backup; installed and reloaded; INSPECT OK; registry PRESENT; Gateway ACTIVE at version 0.1.1; entry READY; config file identical to the backup (the upgrade changed no config).
 - **New row:** `/tasktether` with a new QA ID in a new Lead chat; Lead named the task and listed the folder; its link row stores `sessionKey`.
 - **Old rows:** the four 0.1.0 link rows have no `sessionKey`; the probe chat, linked under 0.1.0, still gets the pointer and Lead names its task.
+
+## Learnings from the upgrade and close-out (2026-11-27)
+
+- Upgrading with `plugins install npm-pack:<new tgz> --force --accept-capabilities` keeps the config entry; the config file stayed byte-identical.
+- Stored data lives in `state/openclaw.sqlite`, table `plugin_state_entries`, namespaces `@retained.tasks` and `@retained.session-links`; readable with `sqlite3 -readonly`.
+- Fields added to stored rows appear only on new rows; old rows keep working when nothing depends on the field.
+- All three QA tasks were closed with `/tasktether close`; their folders are kept.
