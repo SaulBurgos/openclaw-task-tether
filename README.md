@@ -109,8 +109,3 @@ openclaw plugins lint --root . --json
 openclaw plugins uninstall task-tether --force
 openclaw config unset plugins.entries.task-tether
 ```
-
-## Note for the Protiv deployment
-
-Real tickets wait until the separate workflow plan (07 r5) drops its own
-folder-claim step.
