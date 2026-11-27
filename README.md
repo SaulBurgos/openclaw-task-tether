@@ -15,7 +15,7 @@ forgotten earlier reads.
 ## Install
 
 ```bash
-openclaw plugins install npm-pack:<path-to>/openclaw-task-tether-0.1.1.tgz --force --accept-capabilities
+openclaw plugins install npm-pack:<path-to>/openclaw-task-tether-0.2.0.tgz --force --accept-capabilities
 openclaw config set plugins.entries.task-tether.hooks.allowConversationAccess true
 ```
 
@@ -37,9 +37,13 @@ One optional setting:
 - `/tasktether`: show this chat's task.
 - `/tasktether close`: close the task for every session linked to it. The
   folder is kept.
+- `/tasktether purge <ID>`: permanently remove a closed task's record and
+  every link to it from the plugin's storage. Works from any chat; refuses a
+  task that isn't closed. The folder is never deleted. A purged ID can be
+  started again once its old folder is deleted or renamed.
 
 IDs are 1–64 letters, digits, dots, dashes or underscores, starting with a
-letter or digit. `close` is reserved. IDs that differ only in letter case are
+letter or digit. `close` and `purge` are reserved. IDs that differ only in letter case are
 the same task.
 
 The commands work in Gateway chat (Control UI) and channels, not in
@@ -82,7 +86,7 @@ access with OpenClaw's own settings.
 - A spawned session that runs `/tasktether` itself before its first turn
   claims its own task. The intended use is that the owner starts tasks in the
   lead chat.
-- Links stay in the store after sessions are deleted.
+- Links of deleted sessions stay in storage until their task is purged.
 - What uninstall does to stored tasks is unknown; a reinstall may still know
   old task IDs.
 - Only sessions started with `sessions_spawn` (visible or hidden) join a task.
@@ -91,7 +95,7 @@ access with OpenClaw's own settings.
 ## Testing
 
 ```bash
-npm run check                                            # build and 35 Vitest tests
+npm run check                                            # build and 40 Vitest tests
 openclaw plugins inspect task-tether --runtime --json | node scripts/check-inspect.mjs
 openclaw plugins lint --root . --json
 ```

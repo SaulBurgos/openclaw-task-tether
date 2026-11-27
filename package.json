@@ -1,6 +1,6 @@
 {
   "name": "openclaw-task-tether",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "OpenClaw plugin: link chats and their spawned sessions to a task folder and point every turn to it.",
   "type": "module",
   "main": "./dist/index.js",
