@@ -49,3 +49,9 @@
 - Stored data lives in `state/openclaw.sqlite`, table `plugin_state_entries`, namespaces `@retained.tasks` and `@retained.session-links`; readable with `sqlite3 -readonly`.
 - Fields added to stored rows appear only on new rows; old rows keep working when nothing depends on the field.
 - All three QA tasks were closed with `/tasktether close`; their folders are kept.
+
+## Upgrade to 0.2.0 and purge (2026-11-27)
+
+- **Build:** openclaw-task-tether-0.2.0.tgz, SHA-256 e3dbb7c856da0463ef127ecfa4f1469e695f68dbd8dcbba694c0342f704a56dd.
+- **Install:** private backup; config unchanged since backup; installed and reloaded; INSPECT OK; registry PRESENT; Gateway ACTIVE at 0.2.0; entry READY; config identical to the backup. The recent-activity check showed two of Saul's own QA chats; no ticket was active.
+- **Purge:** from the probe chat, `/tasktether purge` of the three closed QA tasks replied "removed its record and 3 links" for the QA task (home chat, visible and hidden Planner), "1 link" for the probe and "1 link" for the 0.1.1 QA task. The plugin's storage now holds 0 task-tether rows; all three folders are kept.
