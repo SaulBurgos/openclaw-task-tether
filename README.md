@@ -109,3 +109,7 @@ openclaw plugins lint --root . --json
 openclaw plugins uninstall task-tether --force
 openclaw config unset plugins.entries.task-tether
 ```
+
+## License
+
+MIT. See [LICENSE](LICENSE).
