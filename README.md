@@ -50,6 +50,50 @@ The commands work in Gateway chat (Control UI) and channels, not in
 `openclaw agent --message`. If `/tasktether <ID>` reports a failure or "still
 starting", run it again: it resumes where it stopped.
 
+## Example
+
+Say a ticket `BUG-42` comes in. In the chat with the agent that will own it,
+type:
+
+```text
+/tasktether BUG-42
+```
+
+The plugin creates the folder and replies:
+
+```text
+Task BUG-42 started in this chat. Folder: /Users/you/.openclaw/workspace/work/tasks/BUG-42. Every turn here, and in sessions started from here, will point to it.
+```
+
+From now on, every turn of this chat, and of any session it starts with
+`sessions_spawn`, gets these lines in its system context:
+
+```text
+Task: BUG-42.
+Task folder: /Users/you/.openclaw/workspace/work/tasks/BUG-42
+Before acting on this task, read the files in the task folder; they record its current state and next step.
+```
+
+The agents keep their notes, plans and handoffs in that folder, so a fresh
+thread picks up where the last one stopped. What goes in the folder is up to
+your agents' instructions; the plugin only creates it.
+
+When the ticket is done:
+
+```text
+/tasktether close
+```
+
+```text
+Task BUG-42 closed. Its sessions no longer get the task pointer. Folder kept: /Users/you/.openclaw/workspace/work/tasks/BUG-42
+```
+
+Later, to clear its record from storage (the folder stays):
+
+```text
+/tasktether purge BUG-42
+```
+
 ## Who can run /tasktether
 
 Any sender OpenClaw authorizes for the chat (`requireAuth` is on). The plugin
