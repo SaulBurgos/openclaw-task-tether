@@ -1,4 +1,4 @@
-# Protiv qualification — OpenClaw 2026.11.5
+# Qualification — OpenClaw 2026.11.5
 
 - **Build:** openclaw-task-tether-0.1.0.tgz, SHA-256 e9bf2e5e663a38be91dffce90e07004f6d75ccb730cd6c1f2407e4a93539e7b9
 - **Date:** 2026-11-26, with Saul at the Control UI. Tokens and config values are not recorded.
@@ -34,7 +34,7 @@
   10. Hidden (`runtime: "subagent"`) children are linked and pointed on their first run: hidden spawns qualified.
   11. Install of a local or packed plugin needs `--accept-capabilities` (found in Phase 1).
 - **Learning 12:** a turn that only says "hello" proves a turn ran but not what the agent knows; checks should ask a question whose answer needs the pointer (Saul).
-- **Result:** all checklist rows passed. Task Tether 0.1.0 is qualified on OpenClaw 2026.11.5 on Protiv, including hidden spawns.
+- **Result:** all checklist rows passed. Task Tether 0.1.0 is qualified on OpenClaw 2026.11.5 on the test Gateway, including hidden spawns.
 
 ## Upgrade to 0.1.1 (2026-11-27)
 

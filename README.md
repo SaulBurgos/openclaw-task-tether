@@ -7,7 +7,7 @@ forgotten earlier reads.
 
 ## Requirements
 
-- Qualified on OpenClaw 2026.11.5 (see qualification/protiv-2026.11.5.md).
+- Qualified on OpenClaw 2026.11.5 (see qualification/openclaw-2026.11.5.md).
   The package allows installing on later versions; rerun the checks under
   "Testing" after an upgrade.
 - Node as required by OpenClaw.
